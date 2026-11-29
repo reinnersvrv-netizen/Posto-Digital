@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <title>Posto Inteligente | Apresentação</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, Aptos, Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #08090b; }
+    .stage { width: 100%; height: 100%; display: grid; place-items: center; position: relative; }
+    .slide { display: block; max-width: 100vw; max-height: 100vh; width: 100%; height: 100%; object-fit: contain; opacity: 1; }
+    .slide.changing { opacity: 0; }
+    .question-slide { display: none; position: absolute; width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); aspect-ratio: 16 / 9; overflow: hidden; background: #07111f url('slide-4-bg.png') center / 100% 100% no-repeat; color: white; }
+    .question-title { position: absolute; top: 8%; left: 4%; width: 92%; margin: 0; text-align: center; font: 700 clamp(22px, 3vw, 58px) Impact, 'Arial Narrow', sans-serif; text-shadow: 0 3px 10px #000; }
+    .question-cards { position: absolute; top: 25%; left: 7.9%; width: 85.2%; height: 54.5%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6% 2.2%; }
+    .question-card { min-width: 0; padding: 5.2% 8%; border: 2px solid var(--edge); border-radius: 30px; background: #111d30; box-shadow: 0 4px 16px #0005; display: flex; flex-direction: column; justify-content: flex-start; gap: 8%; overflow: hidden; }
+    .question-card strong { color: var(--edge); font-size: clamp(10px, 1.1vw, 21px); letter-spacing: .035em; }
+    .question-card h2 { margin: 0; font-size: clamp(12px, 1.5vw, 28px); line-height: 1.25; }
+    .question-card p { margin: 2% 0 0; color: #9aafcc; font-size: clamp(10px, 1.25vw, 24px); line-height: 1.45; }
+    .question-footer { position: absolute; right: 3.1%; bottom: 1.4%; font-size: clamp(9px, 1.1vw, 21px); text-shadow: 0 1px 5px #000; }
+    .question-slide.active .question-title { animation: titleIn .7s cubic-bezier(.2,.75,.25,1) both; }
+    .question-slide.active .question-card { opacity: 0; animation: cardIn .65s cubic-bezier(.2,.75,.25,1) both; }
+    .question-slide.active .question-card:nth-child(1) { animation-delay: .35s; }
+    .question-slide.active .question-card:nth-child(2) { animation-delay: .55s; }
+    .question-slide.active .question-card:nth-child(3) { animation-delay: .75s; }
+    .question-slide.active .question-card:nth-child(4) { animation-delay: .95s; }
+    .question-slide.active .question-card:nth-child(5) { animation-delay: 1.15s; }
+    .question-slide.active .question-card:nth-child(6) { animation-delay: 1.35s; }
+    .question-slide.active .question-footer { animation: fadeIn .7s 1.5s both; }
+    .slide.enter-morph { animation: morphIn .7s cubic-bezier(.2,.75,.25,1) both; }
+    .slide.enter-wipe { animation: wipeIn .65s ease-out both; }
+    .slide.enter-flip { animation: flipIn .7s ease-out both; transform-origin: center; backface-visibility: hidden; }
+    .slide.enter-switch { animation: switchIn .6s ease-out both; }
+    .slide.enter-flash { animation: flashIn .7s ease-out both; }
+    @keyframes titleIn { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes morphIn { from { opacity: .15; transform: scale(.94); filter: blur(7px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+    @keyframes wipeIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    @keyframes flipIn { from { opacity: .2; transform: perspective(1200px) rotateY(-78deg); } to { opacity: 1; transform: perspective(1200px) rotateY(0); } }
+    @keyframes switchIn { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+    @keyframes flashIn { 0% { opacity: .1; filter: brightness(4); } 35% { opacity: .55; filter: brightness(2); } 100% { opacity: 1; filter: brightness(1); } }
+    .controls { position: fixed; z-index: 2; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 22px 18px max(20px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.75)); opacity: 0; transition: opacity .2s; }
+    body:hover .controls, body:focus-within .controls, .controls:focus-within { opacity: 1; }
+    button, .dashboard { color: #fff; background: rgba(25,27,30,.9); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 11px 17px; font: 600 14px inherit; text-decoration: none; cursor: pointer; }
+    button:hover, .dashboard:hover { background: #f47b20; border-color: #f47b20; }
+    .count { min-width: 52px; text-align: center; font-size: 14px; color: #fff; text-shadow: 0 1px 6px #000; }
+    .dashboard { display: none; background: #f47b20; border-color: #f47b20; }
+    .dashboard.visible { display: inline-block; }
+    .hint { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.72); font-size: 12px; text-shadow: 0 1px 6px #000; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    body:hover .hint { opacity: 1; }
+    @media (max-width: 650px) { .question-card { padding: 4% 6%; border-radius: 12px; gap: 4%; } .question-cards { top: 22%; height: 61%; } }
+    @media (prefers-reduced-motion: reduce) { .question-slide.active .question-title, .question-slide.active .question-card, .question-slide.active .question-footer, .slide[class*="enter-"] { animation-duration: .01ms; animation-delay: 0ms; } .controls, .hint { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="Apresentação Posto Inteligente">
+    <img id="slide" class="slide" src="slide-1.png" alt="Slide 1 de 6">
+    <section id="questionSlide" class="question-slide" aria-label="O que um posto saberia sobre si mesmo?" aria-hidden="true">
+      <h1 class="question-title">O que um posto saberia sobre si mesmo?</h1>
+      <div class="question-cards">
+        <article class="question-card" style="--edge:#2e67ff"><strong>FATURAMENTO</strong><h2>Quanto ele vendeu hoje?</h2><p>Qual foi a receita real do dia e qual fatia veio em PIX, cartões ou dinheiro vivo no caixa?</p></article>
+        <article class="question-card" style="--edge:#00b9ec"><strong>MIX DE PRODUTOS</strong><h2>Quais combustíveis saíram mais?</h2><p>A Gasolina Comum liderou o volume ou o Diesel S10 puxou o faturamento com ticket médio mais alto?</p></article>
+        <article class="question-card" style="--edge:#27c3f2"><strong>TRÁFEGO DE PISTA</strong><h2>Quando recebeu mais clientes?</h2><p>Em quais horários as bombas ficaram saturadas e motoristas aguardaram mais de 8 minutos na fila?</p></article>
+        <article class="question-card" style="--edge:#6963ff"><strong>PERFIL CLIENTES</strong><h2>Quem abastece com ele?</h2><p>Qual a proporção entre carros de passeio particulares e frotas de empresas com alto volume contratado?</p></article>
+        <article class="question-card" style="--edge:#ffa500"><strong>LOGÍSTICA TANQUES</strong><h2>Quanto resta nos tanques?</h2><p>O estoque está abaixo do mínimo ou restam dias suficientes de autonomia antes de faltar produto?</p></article>
+        <article class="question-card" style="--edge:#ff4148"><strong>SEGURANÇA</strong><h2>O que houve de incomum?</h2><p>Ocorreu algum vazamento, pane elétrica ou acesso indevido que exigiu resposta imediata?</p></article>
+      </div>
+      <div class="question-footer">POSTO INTELIGENTE&nbsp; | PI&nbsp; Análise de Dados&nbsp;&nbsp; 04 / 13</div>
+    </section>
+  </main>
+  <div class="hint">Use ← → ou espaço para navegar · F para tela cheia</div>
+  <nav class="controls" aria-label="Controles da apresentação">
+    <button id="prev" type="button" aria-label="Slide anterior">← Anterior</button>
+    <span id="count" class="count" aria-live="polite">1 / 6</span>
+    <button id="next" type="button" aria-label="Próximo slide">Próximo →</button>
+    <a id="dashboard" class="dashboard" href="http://localhost:5173/gerencial">Abrir dashboard →</a>
+    <button id="fullscreen" type="button" aria-label="Alternar tela cheia">Tela cheia</button>
+  </nav>
+  <script>
+    (() => {
+      const image = document.querySelector('#slide');
+      const questionSlide = document.querySelector('#questionSlide');
+      const count = document.querySelector('#count');
+      const dashboard = document.querySelector('#dashboard');
+      let current = 1;
+      function show(number) {
+        const next = Math.max(1, Math.min(6, number));
+        if (next === current) return;
+        image.classList.remove('enter-morph', 'enter-wipe', 'enter-flip', 'enter-switch', 'enter-flash');
+        questionSlide.classList.remove('active');
+        image.hidden = false;
+        image.classList.add('changing');
+        window.setTimeout(() => {
+          current = next;
+          const custom = current === 4;
+          questionSlide.style.display = custom ? 'block' : 'none';
+          questionSlide.setAttribute('aria-hidden', String(!custom));
+          image.hidden = custom;
+          questionSlide.classList.toggle('active', custom);
+          if (!custom) {
+            image.src = `slide-${current}.png`;
+            image.alt = `Slide ${current} de 6`;
+            const effect = ['enter-morph', 'enter-wipe', 'enter-flip', 'enter-switch', 'enter-switch', 'enter-flash'][current - 1];
+            void image.offsetWidth;
+            image.classList.add(effect);
+          }
+          count.textContent = `${current} / 6`;
+          dashboard.classList.toggle('visible', current === 6);
+          image.classList.remove('changing');
+        }, 220);
+      }
+      document.querySelector('#prev').addEventListener('click', () => show(current - 1));
+      document.querySelector('#next').addEventListener('click', () => show(current + 1));
+      document.querySelector('#fullscreen').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+      document.addEventListener('keydown', event => {
+        if (['ArrowRight', ' ', 'PageDown'].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+      });
+      image.addEventListener('click', () => show(current + 1));
+      questionSlide.addEventListener('click', event => { if (event.target === questionSlide) show(current + 1); });
+    })();
+  </script>
+</body>
+</html>
